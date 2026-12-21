@@ -1,0 +1,147 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var p = Model.Product;
+}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-category="@p.Category?.Slug">@p.Category?.Name</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@p.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <img src="@(p.ImageUrl ?? "/images/products/placeholder.svg")" alt="@p.Name" class="product-img-lg shadow-sm" />
+        </div>
+        <div class="col-md-7">
+            <span class="text-muted">@p.Category?.Name</span>
+            <h2>@p.Name</h2>
+            <div class="mb-2">
+                <partial name="_Stars" model="p.AverageRating" />
+                <span class="text-muted">@p.AverageRating.ToString("0.0") (@p.Reviews.Count review(s))</span>
+            </div>
+            <div class="price-lg">@Money.Format(p.Price)</div>
+            @if (p.CompareAtPrice is not null)
+            {
+                <div class="text-muted text-decoration-line-through">@Money.Format(p.CompareAtPrice.Value)</div>
+            }
+            <p class="mt-3">@p.Description</p>
+
+            @if (!p.IsInStock)
+            {
+                <p><span class="badge bg-danger fs-6">Out of stock</span></p>
+            }
+            else if (p.IsLowStock)
+            {
+                <p><span class="badge bg-warning text-dark fs-6">Hurry — only @p.StockQuantity left in stock</span></p>
+            }
+            else
+            {
+                <p><span class="badge bg-success fs-6">In stock (@p.StockQuantity available)</span></p>
+            }
+
+            @if (p.IsInStock)
+            {
+                <form method="post" asp-controller="Cart" asp-action="Add" class="row g-2 align-items-end mt-2">
+                    <input type="hidden" name="productId" value="@p.Id" />
+                    <div class="col-auto">
+                        <label class="form-label" for="quantity">Quantity</label>
+                        <input id="quantity" name="quantity" type="number" value="1" min="1" max="@p.StockQuantity" class="form-control" style="width:110px" />
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-accent btn-lg">Add to Cart</button>
+                    </div>
+                </form>
+            }
+            <ul class="text-muted small mt-3">
+                <li>Cash on Delivery available</li>
+                <li>Free delivery on orders over Rs. 10,000 (otherwise Rs. 350)</li>
+                <li>Delivery in 2–4 working days</li>
+            </ul>
+        </div>
+    </div>
+
+    <hr class="my-5" />
+    <h3>Customer Reviews</h3>
+
+    @if (p.Reviews.Count == 0)
+    {
+        <p class="text-muted">No reviews yet for this product.</p>
+    }
+    else
+    {
+        @foreach (var review in p.Reviews)
+        {
+            <div class="summary-card p-3 mb-3">
+                <div class="d-flex justify-content-between flex-wrap">
+                    <strong>@review.Title</strong>
+                    <partial name="_Stars" model="(double)review.Rating" />
+                </div>
+                <p class="mb-1">@review.Comment</p>
+                <small class="text-muted">by @(review.User?.FullName ?? "Customer") on @review.CreatedAt.ToString("dd MMM yyyy") &middot; Verified purchase</small>
+            </div>
+        }
+    }
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <div class="alert alert-info">Please <a asp-controller="Account" asp-action="Login">log in</a> to write a review after purchasing this product.</div>
+    }
+    else if (Model.AlreadyReviewed)
+    {
+        <div class="alert alert-secondary">You have already reviewed this product. Thank you!</div>
+    }
+    else if (Model.CanReview)
+    {
+        <div class="summary-card p-4 mt-4">
+            <h5>Write a review</h5>
+            <form method="post" asp-controller="Reviews" asp-action="Create">
+                <input type="hidden" asp-for="ReviewForm.ProductId" />
+                <div class="mb-3">
+                    <label class="form-label" asp-for="ReviewForm.Rating">Rating (1-5)</label>
+                    <select asp-for="ReviewForm.Rating" class="form-select" style="max-width:160px">
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Average</option>
+                        <option value="2">2 - Poor</option>
+                        <option value="1">1 - Very poor</option>
+                    </select>
+                    <span asp-validation-for="ReviewForm.Rating" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="ReviewForm.Title">Title</label>
+                    <input asp-for="ReviewForm.Title" class="form-control" />
+                    <span asp-validation-for="ReviewForm.Title" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="ReviewForm.Comment">Your review</label>
+                    <textarea asp-for="ReviewForm.Comment" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="ReviewForm.Comment" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-accent">Publish Review</button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Reviews can be written by customers who purchased and received this product.</div>
+    }
+
+    @if (Model.RelatedProducts.Count > 0)
+    {
+        <h3 class="mt-5 mb-3">Related Products</h3>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var related in Model.RelatedProducts)
+            {
+                <partial name="_ProductCard" model="related" />
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

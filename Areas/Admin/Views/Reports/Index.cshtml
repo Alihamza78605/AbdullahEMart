@@ -1,0 +1,85 @@
+@model SalesReportViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var maxDaily = Model.DailySales.Max(d => d.Revenue);
+    var maxStatus = Model.StatusReport.Max(s => s.OrderCount);
+}
+<h2 class="mb-4">Sales Reports</h2>
+<p class="text-muted">Cancelled orders are excluded from sales figures.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value">@Money.Format(Model.TotalSales)</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Total Orders (excl. cancelled)</div><div class="stat-value">@Model.TotalOrders</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Average Order Value</div><div class="stat-value">@Money.Format(Model.AverageOrderValue)</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="summary-card p-4 mb-4">
+            <h5>Daily Sales (last 14 days)</h5>
+            @foreach (var day in Model.DailySales)
+            {
+                var width = maxDaily == 0 ? 0 : (double)(day.Revenue / maxDaily) * 100;
+                <div class="bar-row">
+                    <span class="bar-label">@day.Date.ToString("dd MMM")</span>
+                    <span class="bar-track"><span class="bar-fill" style="display:block;width:@width.ToString("0")%"></span></span>
+                    <span class="bar-value">@Money.Format(day.Revenue)</span>
+                </div>
+            }
+        </div>
+        <div class="summary-card p-4">
+            <h5>Order Status Report</h5>
+            @foreach (var row in Model.StatusReport)
+            {
+                var width = maxStatus == 0 ? 0 : (double)row.OrderCount / maxStatus * 100;
+                <div class="bar-row">
+                    <span class="bar-label">@row.Status</span>
+                    <span class="bar-track"><span class="bar-fill" style="display:block;width:@width.ToString("0")%"></span></span>
+                    <span class="bar-value">@row.OrderCount order(s)</span>
+                </div>
+            }
+            <div class="table-responsive mt-3">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Status</th><th>Orders</th><th>Total Value</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.StatusReport)
+                        {
+                            <tr>
+                                <td><partial name="_OrderStatusBadge" model="row.Status" /></td>
+                                <td>@row.OrderCount</td>
+                                <td>@Money.Format(row.TotalValue)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="summary-card p-4">
+            <h5>Product-wise Sales</h5>
+            @if (Model.ProductSales.Count == 0)
+            {
+                <p class="text-muted mb-0">No sales yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th>Product</th><th>Units</th><th class="text-end">Revenue</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.ProductSales)
+                            {
+                                <tr>
+                                    <td>@row.ProductName</td>
+                                    <td>@row.UnitsSold</td>
+                                    <td class="text-end fw-semibold">@Money.Format(row.Revenue)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

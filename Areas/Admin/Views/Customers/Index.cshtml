@@ -1,0 +1,26 @@
+@model IReadOnlyList<CustomerListItemViewModel>
+@{
+    ViewData["Title"] = "Customers";
+}
+<h2>Customers</h2>
+<div class="summary-card p-3 mt-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Member Since</th><th>Orders</th><th>Total Spent</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        <td><strong>@row.User.FullName</strong></td>
+                        <td>@row.User.Email</td>
+                        <td>@(row.User.PhoneNumber ?? "-")</td>
+                        <td>@row.User.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>@row.OrderCount</td>
+                        <td>@Money.Format(row.TotalSpent)</td>
+                        <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@row.User.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

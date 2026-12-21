@@ -1,0 +1,35 @@
+@model IReadOnlyList<Review>
+@{
+    ViewData["Title"] = "Reviews";
+}
+<h2>Review Moderation</h2>
+<p class="text-muted">Delete inappropriate reviews. Customers can review only products from their delivered orders.</p>
+<div class="summary-card p-3 mt-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var review in Model)
+                {
+                    <tr>
+                        <td>@review.Product?.Name</td>
+                        <td>@review.User?.FullName<div class="small text-muted">@review.User?.Email</div></td>
+                        <td><partial name="_Stars" model="(double)review.Rating" /></td>
+                        <td><strong>@review.Title</strong><div class="small">@review.Comment</div></td>
+                        <td>@review.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <form method="post" asp-action="Delete" asp-route-id="@review.Id"
+                                  data-confirm="Delete this review permanently?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted mb-0 mt-2">No reviews yet.</p>
+    }
+</div>

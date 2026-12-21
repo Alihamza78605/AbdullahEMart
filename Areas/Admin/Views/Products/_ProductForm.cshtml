@@ -1,0 +1,56 @@
+@model ProductFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="CompareAtPrice" class="form-label"></label>
+        <input asp-for="CompareAtPrice" class="form-control" />
+        <span asp-validation-for="CompareAtPrice" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="StockQuantity" class="form-label"></label>
+        <input asp-for="StockQuantity" class="form-control" />
+        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="CategoryId" class="form-label"></label>
+    <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+        <option value="">-- Select category --</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Image" class="form-label"></label>
+    <input asp-for="Image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.svg" />
+    <span asp-validation-for="Image" class="text-danger"></span>
+    @if (!string.IsNullOrEmpty(Model.CurrentImageUrl))
+    {
+        <div class="mt-2">
+            <span class="small text-muted">Current image:</span><br />
+            <img src="@Model.CurrentImageUrl" alt="Current product image" style="max-width:220px;border-radius:10px" />
+        </div>
+    }
+</div>
+<div class="form-check mb-2">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label">Active (visible in store)</label>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IsFeatured" class="form-check-input" />
+    <label asp-for="IsFeatured" class="form-check-label">Featured on home page</label>
+</div>

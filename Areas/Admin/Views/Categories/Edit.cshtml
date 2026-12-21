@@ -1,0 +1,16 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Edit Category";
+}
+<h2>Edit Category</h2>
+<div class="summary-card p-4 mt-3" style="max-width:640px">
+    <form method="post" asp-action="Edit">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_CategoryForm" model="Model" />
+        <button type="submit" class="btn btn-accent">Save Changes</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin - Abdullah E Mart</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <aside class="col-md-3 col-lg-2 admin-sidebar">
+            <a class="brand text-white fs-5 mb-3" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">A</span> Abdullah <span class="brand-accent">E&nbsp;Mart</span>
+            </a>
+            <p class="text-white-50 small px-2">ADMIN PANEL</p>
+            <nav>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index">Products</a>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index">Categories</a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index">Orders</a>
+                <a asp-area="Admin" asp-controller="Customers" asp-action="Index">Customers</a>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index">Reviews</a>
+                <a asp-area="Admin" asp-controller="Reports" asp-action="Index">Reports</a>
+                <hr class="text-white-50" />
+                <a asp-area="" asp-controller="Home" asp-action="Index">View Storefront</a>
+                <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100 mt-2">Logout (@User.Identity?.Name)</button>
+                </form>
+            </nav>
+        </aside>
+        <main class="col-md-9 col-lg-10 py-4 px-4">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @success
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="~/lib/jquery/jquery.min.js"></script>
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

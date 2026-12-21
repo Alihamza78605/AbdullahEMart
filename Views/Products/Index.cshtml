@@ -1,0 +1,63 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Shop";
+    var selectedCategory = Model.Categories.FirstOrDefault(c => c.Slug == Model.CategorySlug);
+}
+<div class="container py-4">
+    <h2>@(selectedCategory is null ? "Shop All Products" : selectedCategory.Name)</h2>
+    @if (selectedCategory?.Description is not null)
+    {
+        <p class="text-muted">@selectedCategory.Description</p>
+    }
+
+    <div class="mb-3">
+        <a class="category-chip @(Model.CategorySlug is null ? "active" : "")" asp-action="Index">All</a>
+        @foreach (var category in Model.Categories)
+        {
+            <a class="category-chip @(Model.CategorySlug == category.Slug ? "active" : "")"
+               asp-action="Index" asp-route-category="@category.Slug" asp-route-search="@Model.Search">@category.Name</a>
+        }
+    </div>
+
+    <form method="get" class="row g-2 align-items-end mb-4">
+        <input type="hidden" name="category" value="@Model.CategorySlug" />
+        <div class="col-md-5">
+            <label class="form-label" for="search">Search by name</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="e.g. Samsung, AirPods, keyboard..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="sort">Sort by</label>
+            <select id="sort" name="sort" class="form-select">
+                <option value="newest" selected="@(Model.Sort == "newest")">Newest first</option>
+                <option value="price-asc" selected="@(Model.Sort == "price-asc")">Price: low to high</option>
+                <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price: high to low</option>
+                <option value="name" selected="@(Model.Sort == "name")">Name A-Z</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="inStockOnly" name="inStockOnly" value="true" checked="@Model.InStockOnly" />
+                <label class="form-check-label" for="inStockOnly">In stock only</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-accent">Apply</button>
+        </div>
+    </form>
+
+    <p class="text-muted">@Model.Products.Count product(s) found.</p>
+
+    @if (Model.Products.Count == 0)
+    {
+        <div class="alert alert-info">No products match your search. Try a different name or category.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</div>

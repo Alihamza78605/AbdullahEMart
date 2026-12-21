@@ -1,0 +1,83 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    var nextStatuses = OrderStatusService.NextStatuses(Model.Status);
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>Order @Model.OrderNumber</h2>
+    <partial name="_OrderStatusBadge" model="Model.Status" />
+</div>
+<p class="text-muted">
+    Customer: <strong>@Model.DeliveryName</strong> (@Model.User?.Email) &middot;
+    Placed @Model.PlacedAt.ToString("dd MMM yyyy, hh:mm tt") (UTC)
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="summary-card p-3">
+            <h5>Items</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Product</th><th>Unit Price</th><th>Qty</th><th>Current Stock</th><th class="text-end">Line Total</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td>@Money.Format(item.UnitPrice)</td>
+                                <td>@item.Quantity</td>
+                                <td>@(item.Product?.StockQuantity.ToString() ?? "-")</td>
+                                <td class="text-end">@Money.Format(item.LineTotal)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <hr />
+            <div class="d-flex justify-content-between"><span>Subtotal</span><span>@Money.Format(Model.Subtotal)</span></div>
+            <div class="d-flex justify-content-between"><span>Delivery</span><span>@(Model.ShippingFee == 0 ? "FREE" : Money.Format(Model.ShippingFee))</span></div>
+            <div class="d-flex justify-content-between fs-5 fw-bold mt-1"><span>Total</span><span>@Money.Format(Model.TotalAmount)</span></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="summary-card p-4 mb-3">
+            <h5>Update Status</h5>
+            @if (nextStatuses.Count == 0)
+            {
+                <p class="text-muted mb-0">This order is @Model.Status — no further status changes are allowed.</p>
+            }
+            else
+            {
+                <form method="post" asp-action="UpdateStatus" asp-route-id="@Model.Id">
+                    <label class="form-label" for="status">Move order to</label>
+                    <select id="status" name="status" class="form-select mb-3">
+                        @foreach (var status in nextStatuses)
+                        {
+                            <option value="@status">@status</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-accent w-100">Update Status</button>
+                    <p class="small text-muted mt-2 mb-0">
+                        Cancelling returns items to stock. Marking Delivered records the Cash on Delivery payment as Paid.
+                    </p>
+                </form>
+            }
+        </div>
+        <div class="summary-card p-4 mb-3">
+            <h5>Delivery Address</h5>
+            <p class="mb-1"><strong>@Model.DeliveryName</strong> &middot; @Model.DeliveryPhone</p>
+            <p class="mb-0">@Model.DeliveryStreet, @Model.DeliveryCity, @Model.DeliveryProvince @Model.DeliveryPostalCode</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <p class="mt-2 mb-0"><strong>Notes:</strong> @Model.Notes</p>
+            }
+        </div>
+        <div class="summary-card p-4">
+            <h5>Payment</h5>
+            <p class="mb-1">Method: <strong>Cash on Delivery</strong></p>
+            <p class="mb-1">Status: <strong>@(Model.Payment?.Status.ToString() ?? "-")</strong></p>
+            <p class="mb-0">Amount: <strong>@Money.Format(Model.Payment?.Amount ?? Model.TotalAmount)</strong></p>
+        </div>
+        <a class="btn btn-outline-primary w-100 mt-3" asp-action="Index">Back to Orders</a>
+    </div>
+</div>
